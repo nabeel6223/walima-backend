@@ -1,0 +1,9 @@
+node_modules/
+.env
+.env.*
+!.env.example
+*service-account*.json
+credentials*.json
+coverage/
+*.log
+wedding-gcp.json

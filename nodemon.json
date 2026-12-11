@@ -1,0 +1,7 @@
+{
+  "watch": ["src", ".env", "package.json"],
+  "ext": "js,json,env",
+  "ignore": ["src/*.test.js"],
+  "delay": 300,
+  "exec": "node src/index.js"
+}
