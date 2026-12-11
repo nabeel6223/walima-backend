@@ -44,9 +44,17 @@ ORDER BY g.created_at DESC, u.created_at DESC;
 
 The public leaderboard intentionally exposes uploader names and completed-upload counts only; relations, files, IDs, tokens, timestamps and storage paths remain private. Apply your own retention policy to these personal details. PostgreSQL and GCS cannot participate in one atomic transaction: an upload row is created before storage and marked uploaded afterward. If storage completes but final database confirmation fails, the API returns 503, keeps the file and pending row, and logs the upload UUID for reconciliation. Check that object's existence and byte count before changing the row manually. A process crash can likewise leave `uploading` rows; these should be reviewed rather than blindly retried. Form retries after a lost success response can create a duplicate submission.
 
+## Vercel entry point
+
+`src/app.js` default-exports the fully configured Express application for Vercel. It imports shared initialization from `src/runtime.js`, which creates the PostgreSQL pool and GCS client once without listening on a port. `src/create-app.js` contains the testable app factory. Local `npm start` and nodemon still use `src/index.js`, which starts the listener and closes connections on shutdown. Importing the Vercel entry does not start a local server or run migrations.
+
+Use the backend repository as the Vercel project root with the Express framework preset. The entry is `src/app.js`; remove any custom setting that points to the old factory or a frontend directory. No frontend build or static output directory is required. Apply the changes by redeploying through your normal workflow; this task does not publish or change the deployed environment. Database, admin, GCP, and origin settings remain server-side environment variables.
+
+Vercel's request-body limit still applies to the current server-mediated media upload endpoint; exporting the app fixes startup, not large-file hosting limits.
+
 ## Connect the frontend
 
-For local development or one frontend ngrok tunnel, leave `VITE_API_BASE_URL=` empty in the frontend. Vite dev/preview proxies `/api` to this Express server on port 9090, and the browser keeps the admin session on the frontend's origin. Keep the exact frontend origin in `APP_ORIGINS`; the proxy preserves the Origin header. If the backend port changes, update the target in the frontend's `vite.config.js`. No `API_PROXY_TARGET` environment variable is needed.
+For local development or one frontend ngrok tunnel, leave `VITE_API_BASE_URL=` empty in the frontend. Vite dev/preview proxies `/api` to this Express server on port 9090 by default, and the browser keeps the admin session on the frontend's origin. Set the frontend-only `API_PROXY_TARGET` to another local port or your deployed HTTPS API origin when needed. Keep the exact frontend origin in `APP_ORIGINS` on that backend; the proxy preserves the Origin header. For local frontend → deployed backend testing, include `http://localhost:5173` in the deployed backend environment and redeploy it, then restart Vite after changing the frontend environment.
 
 For a directly connected, separately hosted frontend/API, set the frontend's public `VITE_API_BASE_URL` (for example, `https://api.your-domain.example`) before building the frontend. It must be the API origin, without `/api`. Add the exact frontend browser origin to this backend's comma-separated `APP_ORIGINS`. The API supports allowlisted CORS requests and OPTIONS preflight for file upload headers. Unknown origins are rejected; origin checking is not authentication. CORS headers also cover configuration, validation errors, and rate-limit responses. The API never contacts the frontend repository or reads its config.
 

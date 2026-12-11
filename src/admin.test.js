@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import { once } from 'node:events';
 import { Readable } from 'node:stream';
 import { testDatabase } from '../test/database.js';
-import { createApp } from './app.js';
+import { createApp } from './create-app.js';
 import { hashPassword, hashToken, verifyPassword } from './admin-auth.js';
 import { adminFilters, parseRange } from './admin.js';
 

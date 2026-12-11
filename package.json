@@ -3,6 +3,7 @@
   "version": "1.0.0",
   "private": true,
   "type": "module",
+  "main": "src/app.js",
   "description": "Node.js API for private Walima photo and video uploads to Google Cloud Storage",
   "scripts": {
     "dev": "nodemon",
