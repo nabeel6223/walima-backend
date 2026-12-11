@@ -2,6 +2,7 @@ import "dotenv/config";
 import { createStorageClient } from "./storage.js";
 import { createApp } from "./create-app.js";
 import { createPool, createStore } from "./database.js";
+import { resolveTrustProxy } from './proxy-config.js';
 
 export const port = Number(process.env.PORT || 9090);
 const maxMb = Number(process.env.UPLOAD_MAX_FILE_MB || 250);
@@ -21,6 +22,7 @@ export const bucketName = process.env.GCS_BUCKET;
 const storage = bucketName
   ? await createStorageClient({
       projectId: process.env.GOOGLE_CLOUD_PROJECT || undefined,
+      credentialsJson: process.env.GOOGLE_APPLICATION_CREDENTIALS_JSON,
       credentialsPath: process.env.GOOGLE_APPLICATION_CREDENTIALS,
     })
   : null;
@@ -44,9 +46,7 @@ export const app = createApp({
   maxBytes: Math.floor(maxMb * 1024 * 1024),
   prefix,
   allowedOrigins: origins,
-  trustProxy: process.env.TRUST_PROXY_HOPS
-    ? Number(process.env.TRUST_PROXY_HOPS)
-    : false,
+  trustProxy: resolveTrustProxy(),
 });
 
 export const host = process.env.HOST || '127.0.0.1';
